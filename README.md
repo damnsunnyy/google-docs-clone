@@ -331,3 +331,13 @@ This project demonstrates knowledge of:
 # License
 
 This project is developed for educational and portfolio purposes.
+
+## Project scope and engineering notes
+
+> **Project focus:** Collaborative rich-text document editor with live synchronization and document export.
+
+Multi-user collaboration requires its configured server and persistence services. Static GitHub Pages alone cannot provide the complete backend workflow.
+
+### Verification status
+
+Build, automated tests, accessibility, responsive behaviour, deployment availability and Lighthouse metrics must be recorded from an actual run. No score or live availability is asserted until measured.
