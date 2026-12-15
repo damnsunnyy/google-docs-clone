@@ -2,7 +2,8 @@
 
 [![DocsFlow CI](https://github.com/damnsunnyy/google-docs-clone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damnsunnyy/google-docs-clone/actions/workflows/ci.yml) ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 
-**A private, local-first writing workspace.** DocsFlow is a browser-based rich-text editor prototype with document management, automatic local saving, search, import, and export. It is designed to work without an account or a hosted backend.
+**A private, local-first writing workspace.**  
+**Live demo:** [damnsunnyy.github.io/google-docs-clone](https://damnsunnyy.github.io/google-docs-clone/) DocsFlow is a browser-based rich-text editor prototype with document management, automatic local saving, search, import, and export. It is designed to work without an account or a hosted backend.
 
 > **Current scope:** documents are stored in the current browser's local storage. This repository does not currently implement server authentication, MongoDB persistence, cloud sharing, or multi-user real-time collaboration. Those capabilities should only be described as complete after their backend is implemented and tested.
 
@@ -61,7 +62,7 @@ src/
 
 ## Quality checks
 
-GitHub Actions runs:
+GitHub Actions runs on pull requests and deploys the validated build to GitHub Pages from `main`. The demo stores content only in the visitor's browser. GitHub Actions runs:
 
 1. `npm test` — document metadata and word-count tests
 2. `npm run lint` — ESLint and React hooks checks
