@@ -32,8 +32,12 @@ function formatDate(timestamp) {
 }
 
 export default function App() {
-  const [documents, setDocuments] = useState(loadDocuments);
-  const [activeId, setActiveId] = useState(null);
+  const [initialState] = useState(() => {
+    const loaded = loadDocuments();
+    return { documents: loaded, activeId: loaded[0]?.id ?? null };
+  });
+  const [documents, setDocuments] = useState(initialState.documents);
+  const [activeId, setActiveId] = useState(initialState.activeId);
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "light");
   const [saveState, setSaveState] = useState("Saved locally");
@@ -51,10 +55,6 @@ export default function App() {
       htmlToText(document.html).toLowerCase().includes(term)
     );
   }, [documents, query]);
-
-  useEffect(() => {
-    if (!activeId && documents[0]) setActiveId(documents[0].id);
-  }, [activeId, documents]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
