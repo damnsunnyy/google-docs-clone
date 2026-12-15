@@ -77,6 +77,8 @@ export default function App() {
     if (editorRef.current && activeDocument) {
       editorRef.current.innerHTML = sanitizeHtml(activeDocument.html);
     }
+  // Rehydrate the editor only when switching documents; input events own in-document edits.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
 
   function updateActive(patch) {
