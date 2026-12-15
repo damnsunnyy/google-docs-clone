@@ -39,5 +39,5 @@ test("sorts documents by most recent update without mutating input", () => {
 });
 
 test("generates non-empty ids from injected values", () => {
-  assert.equal(createDocumentId(1000, 0.5), "doc-rs- i");
+  assert.equal(createDocumentId(1000, 0.5), "doc-rs-i");
 });
