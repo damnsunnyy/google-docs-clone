@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible DocsFlow issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include private document text or personal data."
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Editor and formatting
+        - Document list and search
+        - Local persistence
+        - Import and export
+        - Accessibility
+    validations:
+      required: true
