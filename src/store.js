@@ -33,3 +33,41 @@ export function sortDocuments(documents) {
 export function createDocumentId(now = Date.now(), random = Math.random()) {
   return `doc-${now.toString(36)}-${random.toString(36).slice(2, 9)}`;
 }
+
+
+export function createWorkspaceBackup(documents, exportedAt = new Date().toISOString()) {
+  if (!Array.isArray(documents) || documents.length > 1000) {
+    throw new TypeError("A workspace backup must contain at most 1,000 documents.");
+  }
+  const ids = new Set();
+  const records = documents.map((item) => {
+    const record = createDocumentRecord(item);
+    if (ids.has(record.id)) throw new TypeError("A workspace backup cannot contain duplicate document ids.");
+    ids.add(record.id);
+    return record;
+  });
+  return {
+    format: "docsflow-backup",
+    version: 1,
+    exportedAt: String(exportedAt),
+    documents: records,
+  };
+}
+
+export function parseWorkspaceBackup(input) {
+  let payload;
+  try {
+    payload = typeof input === "string" ? JSON.parse(input) : input;
+  } catch {
+    throw new TypeError("The backup file is not valid JSON.");
+  }
+  if (!payload || payload.format !== "docsflow-backup" || payload.version !== 1 ||
+      !Array.isArray(payload.documents) || payload.documents.length > 1000) {
+    throw new TypeError("This is not a supported DocsFlow workspace backup.");
+  }
+  if (payload.documents.some((item) => !item || typeof item !== "object" ||
+      typeof item.id !== "string" || !item.id.trim() || typeof item.html !== "string")) {
+    throw new TypeError("The backup contains an invalid document record.");
+  }
+  return createWorkspaceBackup(payload.documents, payload.exportedAt);
+}

@@ -5,6 +5,8 @@ import {
   createDocumentRecord,
   normalizeTitle,
   sortDocuments,
+  createWorkspaceBackup,
+  parseWorkspaceBackup,
 } from "./store.js";
 import { htmlToText, sanitizeHtml } from "./sanitize.js";
 
@@ -41,6 +43,8 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "light");
   const [saveState, setSaveState] = useState("Saved locally");
+  const [backupState, setBackupState] = useState("");
+  const backupRef = useRef(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const editorRef = useRef(null);
   const importRef = useRef(null);
@@ -153,6 +157,50 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
+  function exportWorkspace() {
+    try {
+      const backup = createWorkspaceBackup(documents.map((item) => ({
+        ...item,
+        html: sanitizeHtml(item.html),
+      })));
+      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `docsflow-workspace-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setBackupState("Workspace backup exported");
+    } catch (error) {
+      setBackupState(error.message || "Could not export workspace backup");
+    }
+  }
+
+  async function importWorkspace(file) {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setBackupState("Backup exceeds the 10 MB import limit");
+      return;
+    }
+    try {
+      const backup = parseWorkspaceBackup(await file.text());
+      if (!window.confirm(`Restore ${backup.documents.length} documents? This replaces the documents currently stored in this browser.`)) return;
+      const restored = backup.documents.map((item) => createDocumentRecord({
+        ...item,
+        html: sanitizeHtml(item.html),
+      }));
+      const next = restored.length ? sortDocuments(restored) : [createDocumentRecord({ id: createDocumentId() })];
+      setDocuments(next);
+      setActiveId(next[0].id);
+      setQuery("");
+      setSidebarOpen(false);
+      setBackupState(`Restored ${next.length} documents`);
+    } catch (error) {
+      setBackupState(error.message || "Could not restore workspace backup");
+    } finally {
+      if (backupRef.current) backupRef.current.value = "";
+    }
+  }
+
   async function importDocument(file) {
     if (!file) return;
     const html = sanitizeHtml(await file.text());
@@ -191,6 +239,7 @@ export default function App() {
           <span className="save-state"><i />{saveState}</span>
           <button className="icon-button" type="button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}>{theme === "light" ? "◐" : "☼"}</button>
           <button className="outline-button" type="button" onClick={() => window.print()}>Print</button>
+          <button className="outline-button" type="button" onClick={exportWorkspace}>Backup workspace</button>
           <button className="primary-button" type="button" onClick={exportDocument}>Export HTML</button>
         </div>
       </header>
@@ -260,7 +309,9 @@ export default function App() {
           <footer className="editor-footer">
             <span>LOCAL-FIRST · NO ACCOUNT REQUIRED</span>
             <span>{activeDocument.html.length.toLocaleString()} characters</span>
-            <button type="button" onClick={() => importRef.current?.click()}>Import HTML</button>
+            <span className="backup-state" role="status" aria-live="polite">{backupState}</span>
+            <button type="button" onClick={() => backupRef.current?.click()}>Restore backup</button>
+            <input ref={backupRef} type="file" accept=".json,application/json" hidden onChange={(event) => { importWorkspace(event.target.files?.[0]); }} />
             <input ref={importRef} type="file" accept=".html,.htm,text/html" hidden onChange={(event) => { importDocument(event.target.files?.[0]); event.target.value = ""; }} />
           </footer>
         </main>
